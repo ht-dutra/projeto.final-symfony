@@ -2,4 +2,51 @@
 
 {% block title %}Visão geral — NerdDev{% endblock %}
 
-{% block content %}{% endblock %}
+{% block content %}
+    <header class="nd-page-head">
+        <div>
+            <p class="nd-eyebrow">Loja</p>
+            <h1 class="nd-title">Nossos produtos</h1>
+            <p class="nd-subtitle">
+                {{ produtos|length }}
+                {{ produtos|length == 1 ? 'produto disponível' : 'produtos disponíveis' }}.
+            </p>
+        </div>
+    </header>
+
+    {% if produtos is empty %}
+        <div class="nd-empty">
+            <div>
+                <p class="fw-semibold text-body mb-1">Nenhum produto disponível</p>
+                <p class="mb-0">Volte em breve — o catálogo está sendo montado.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            {% for produto in produtos %}
+                <div class="col">
+                    <article class="nd-panel nd-panel--flush h-100 d-flex flex-column">
+                        <img
+                            src="{{ produto.imagemUrl|default('https://placehold.co/600x450') }}"
+                            alt="{{ produto.nome }}"
+                            style="aspect-ratio: 4 / 3; object-fit: cover; width: 100%;"
+                        >
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="nd-tag align-self-start">{{ produto.categoria.nome }}</span>
+                            <h2 class="h5 mt-2 mb-1">{{ produto.nome }}</h2>
+                            <p class="small text-secondary flex-grow-1">{{ produto.descricao }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <strong>R$ {{ produto.valor|number_format(2, ',', '.') }}</strong>
+                                {% if produto.quantidade > 0 %}
+                                    <span class="nd-badge nd-badge--success">{{ produto.quantidade }} em estoque</span>
+                                {% else %}
+                                    <span class="nd-badge nd-badge--danger">Esgotado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
