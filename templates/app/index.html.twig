@@ -8,17 +8,48 @@
             <p class="nd-eyebrow">Loja</p>
             <h1 class="nd-title">Nossos produtos</h1>
             <p class="nd-subtitle">
-                {{ produtos|length }}
-                {{ produtos|length == 1 ? 'produto disponível' : 'produtos disponíveis' }}.
+                {% if categoriaSelecionada %}
+                    {{ produtos|length }}
+                    {{ produtos|length == 1 ? 'produto em' : 'produtos em' }}
+                    “{{ categoriaSelecionada.nome }}”.
+                {% else %}
+                    {{ produtos|length }}
+                    {{ produtos|length == 1 ? 'produto disponível' : 'produtos disponíveis' }}.
+                {% endif %}
             </p>
         </div>
     </header>
 
+    {% if categorias is not empty %}
+        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por categoria">
+            <a href="{{ path('app_app') }}"
+               class="btn btn-sm {{ categoriaSelecionada is null ? 'btn-primary' : 'btn-secondary' }}"
+               {% if categoriaSelecionada is null %}aria-current="true"{% endif %}>
+                Todas
+            </a>
+
+            {% for categoria in categorias %}
+                {% set ativa = categoriaSelecionada is not null and categoriaSelecionada.id == categoria.id %}
+                <a href="{{ path('app_app', {categoria: categoria.id}) }}"
+                   class="btn btn-sm {{ ativa ? 'btn-primary' : 'btn-secondary' }}"
+                   {% if ativa %}aria-current="true"{% endif %}>
+                    {{ categoria.nome }}
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
     {% if produtos is empty %}
         <div class="nd-empty">
             <div>
-                <p class="fw-semibold text-body mb-1">Nenhum produto disponível</p>
-                <p class="mb-0">Volte em breve — o catálogo está sendo montado.</p>
+                {% if categoriaSelecionada %}
+                    <p class="fw-semibold text-body mb-1">Nenhum produto em “{{ categoriaSelecionada.nome }}”</p>
+                    <p class="mb-2">Tente outra categoria ou veja o catálogo completo.</p>
+                    <a href="{{ path('app_app') }}" class="btn btn-sm btn-primary">Ver todas</a>
+                {% else %}
+                    <p class="fw-semibold text-body mb-1">Nenhum produto disponível</p>
+                    <p class="mb-0">Volte em breve — o catálogo está sendo montado.</p>
+                {% endif %}
             </div>
         </div>
     {% else %}
