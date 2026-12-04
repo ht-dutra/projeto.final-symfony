@@ -6,6 +6,7 @@ use App\Repository\CategoriaRepository;
 use App\Repository\ProdutoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class AppController extends AbstractController
@@ -13,11 +14,23 @@ final class AppController extends AbstractController
     #[Route('/', name: 'app_app')]
     public function index(
         CategoriaRepository $categoriaRepository,
-        ProdutoRepository $produtoRepository
+        ProdutoRepository $produtoRepository,
+        #[MapQueryParameter] ?int $categoria = null,
     ): Response {
+        $categoriaSelecionada = null;
+
+        if (null !== $categoria) {
+            $categoriaSelecionada = $categoriaRepository->find($categoria);
+
+            if (null === $categoriaSelecionada) {
+                throw $this->createNotFoundException('Categoria não encontrada.');
+            }
+        }
+
         return $this->render('app/index.html.twig', [
-            'totalCategorias' => $categoriaRepository->count([]),
-            'produtos' => $produtoRepository->findAll(),
+            'categorias' => $categoriaRepository->findBy([], ['nome' => 'ASC']),
+            'categoriaSelecionada' => $categoriaSelecionada,
+            'produtos' => $produtoRepository->findByCategoria($categoriaSelecionada),
         ]);
     }
 
