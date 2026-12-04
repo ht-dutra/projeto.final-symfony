@@ -18,9 +18,16 @@ final class CarrinhoController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        $id = (int) $produto->getId();
+
+        if ($produto->isEsgotado()) {
+            $this->addFlash('danger', 'Este produto está esgotado.');
+
+            return $this->redirectToRoute('app_produto_detalhe', ['id' => $id], Response::HTTP_SEE_OTHER);
+        }
+
         $session = $request->getSession();
         $carrinho = $session->get('carrinho', []);
-        $id = (int) $produto->getId();
         $atual = $carrinho[$id] ?? 0;
 
         if ($atual + 1 > ($produto->getQuantidade() ?? 0)) {

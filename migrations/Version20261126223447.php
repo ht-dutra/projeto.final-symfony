@@ -19,13 +19,21 @@ final class Version20261126223447 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
+        // Esta migração foi gerada antes de a coluna imagem_url existir.
+        // Em bancos novos ela é pulada; em bancos antigos continua funcionando.
+        if (!$schema->getTable('produto')->hasColumn('imagem_url')) {
+            return;
+        }
+
         $this->addSql('ALTER TABLE produto CHANGE imagem_url imagem_url LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
+        if (!$schema->getTable('produto')->hasColumn('imagem_url')) {
+            return;
+        }
+
         $this->addSql('ALTER TABLE produto CHANGE imagem_url imagem_url TINYTEXT DEFAULT NULL');
     }
 }

@@ -16,10 +16,13 @@
                 <h1 class="nd-title mt-2">{{ produto.nome }}</h1>
                 <p class="fs-3 fw-semibold mb-2">R$ {{ produto.valor|number_format(2, ',', '.') }}</p>
 
-                {% if produto.quantidade > 0 %}
-                    <p class="mb-3"><span class="nd-badge nd-badge--success">{{ produto.quantidade }} em estoque</span></p>
-                {% else %}
+                {% if produto.esgotado %}
                     <p class="mb-3"><span class="nd-badge nd-badge--danger">Esgotado</span></p>
+                {% elseif podeAdicionar %}
+                    <p class="mb-3"><span class="nd-badge nd-badge--success">Disponível — {{ produto.quantidade }} em estoque</span></p>
+                {% else %}
+                    <p class="mb-3"><span class="nd-badge nd-badge--success">Disponível — {{ produto.quantidade }} em estoque</span></p>
+                    <p class="small text-secondary mb-3">Você já adicionou todas as unidades disponíveis ao carrinho.</p>
                 {% endif %}
 
                 <p class="text-secondary">{{ produto.descricao }}</p>
@@ -27,7 +30,15 @@
                 <form action="{{ path('app_carrinho_adicionar', {id: produto.id}) }}" method="post" class="mt-4">
                     <input type="hidden" name="_token" value="{{ csrf_token('carrinho' ~ produto.id) }}">
                     <button type="submit" class="btn btn-primary btn-lg"
-                            {% if produto.quantidade <= 0 %}disabled{% endif %}>Adicionar ao carrinho</button>
+                            {% if not podeAdicionar %}disabled{% endif %}>
+                        {% if produto.esgotado %}
+                            Produto esgotado
+                        {% elseif podeAdicionar %}
+                            Adicionar ao carrinho
+                        {% else %}
+                            Todas as unidades já estão no carrinho
+                        {% endif %}
+                    </button>
                 </form>
             </div>
         </div>

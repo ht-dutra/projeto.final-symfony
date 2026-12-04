@@ -6,6 +6,7 @@ use App\Entity\Categoria;
 use App\Entity\Produto;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,8 +16,15 @@ class ProdutoType extends AbstractType
     {
         $builder
             ->add('nome', null, ['label' => 'Nome'])
-            ->add('quantidade', null, ['label' => 'Quantidade'])
-            ->add('descricao', null, ['label' => 'Descrição'])
+            ->add('quantidade', null, [
+                'label' => 'Quantidade',
+                'attr' => ['min' => 0],
+                'help' => 'Use 0 para marcar o produto como esgotado.',
+            ])
+            ->add('descricao', TextareaType::class, [
+                'label' => 'Descrição',
+                'attr' => ['rows' => 5],
+            ])
             ->add('valor', null, ['label' => 'Valor'])
             ->add('categoria', EntityType::class, [
                 'class' => Categoria::class,
