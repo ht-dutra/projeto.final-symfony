@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ProdutoRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProdutoRepository::class)]
 class Produto
@@ -18,9 +19,10 @@ class Produto
     private ?string $nome = null;
 
     #[ORM\Column]
+    #[Assert\PositiveOrZero(message: 'A quantidade não pode ser negativa.')]
     private ?int $quantidade = null;
 
-    #[ORM\Column(length: 80)]
+    #[ORM\Column(type: Types::TEXT)]
     private ?string $descricao = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
@@ -60,6 +62,16 @@ class Produto
         $this->quantidade = $quantidade;
 
         return $this;
+    }
+
+    public function isEsgotado(): bool
+    {
+        return ($this->quantidade ?? 0) < 1;
+    }
+
+    public function isDisponivel(): bool
+    {
+        return !$this->isEsgotado();
     }
 
     public function getDescricao(): ?string

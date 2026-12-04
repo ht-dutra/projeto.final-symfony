@@ -6,6 +6,7 @@ use App\Entity\Produto;
 use App\Repository\CategoriaRepository;
 use App\Repository\ProdutoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
@@ -42,8 +43,14 @@ final class AppController extends AbstractController
     }
 
     #[Route('/produto/{id}', name: 'app_produto_detalhe', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function detalhe(Produto $produto): Response
+    public function detalhe(Produto $produto, Request $request): Response
     {
-        return $this->render('app/produto_detalhe.html.twig', ['produto' => $produto]);
+        $quantidadeNoCarrinho = (int) ($request->getSession()->get('carrinho', [])[$produto->getId()] ?? 0);
+
+        return $this->render('app/produto_detalhe.html.twig', [
+            'produto' => $produto,
+            'quantidadeNoCarrinho' => $quantidadeNoCarrinho,
+            'podeAdicionar' => $produto->isDisponivel() && $quantidadeNoCarrinho < $produto->getQuantidade(),
+        ]);
     }
 }
