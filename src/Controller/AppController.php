@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Produto;
 use App\Repository\CategoriaRepository;
 use App\Repository\ProdutoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,5 +39,11 @@ final class AppController extends AbstractController
     public function painel(): Response
     {
         return $this->redirectToRoute('app_produto_index');
+    }
+
+    #[Route('/produto/{id}', name: 'app_produto_detalhe', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function detalhe(Produto $produto): Response
+    {
+        return $this->render('app/produto_detalhe.html.twig', ['produto' => $produto]);
     }
 }

@@ -1,6 +1,7 @@
-{% if app.flashes is not empty %}
+{% set flashes = app.flashes %}
+{% if flashes is not empty %}
     <div class="nd-flashes">
-        {% for label, messages in app.flashes %}
+        {% for label, messages in flashes %}
             {% set tipo = label == 'error' ? 'danger' : label %}
             {% set tipo = tipo in ['success', 'danger', 'warning', 'info', 'primary', 'secondary'] ? tipo : 'secondary' %}
 

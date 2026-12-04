@@ -1,0 +1,35 @@
+{% extends 'app/base.html.twig' %}
+{% block title %}{{ produto.nome }} — NerdDev{% endblock %}
+
+{% block content %}
+    <a href="{{ path('app_app') }}" class="small text-decoration-none">← Voltar para a loja</a>
+
+    <article class="nd-panel p-3 p-lg-4 mt-3">
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <img src="{{ produto.imagemUrl|default('https://placehold.co/900x675') }}"
+                     alt="{{ produto.nome }}" class="img-fluid rounded"
+                     style="aspect-ratio: 4 / 3; object-fit: cover; width: 100%;">
+            </div>
+            <div class="col-12 col-lg-6">
+                <span class="nd-tag">{{ produto.categoria.nome }}</span>
+                <h1 class="nd-title mt-2">{{ produto.nome }}</h1>
+                <p class="fs-3 fw-semibold mb-2">R$ {{ produto.valor|number_format(2, ',', '.') }}</p>
+
+                {% if produto.quantidade > 0 %}
+                    <p class="mb-3"><span class="nd-badge nd-badge--success">{{ produto.quantidade }} em estoque</span></p>
+                {% else %}
+                    <p class="mb-3"><span class="nd-badge nd-badge--danger">Esgotado</span></p>
+                {% endif %}
+
+                <p class="text-secondary">{{ produto.descricao }}</p>
+
+                <form action="{{ path('app_carrinho_adicionar', {id: produto.id}) }}" method="post" class="mt-4">
+                    <input type="hidden" name="_token" value="{{ csrf_token('carrinho' ~ produto.id) }}">
+                    <button type="submit" class="btn btn-primary btn-lg"
+                            {% if produto.quantidade <= 0 %}disabled{% endif %}>Adicionar ao carrinho</button>
+                </form>
+            </div>
+        </div>
+    </article>
+{% endblock %}
