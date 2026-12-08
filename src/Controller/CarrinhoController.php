@@ -48,17 +48,80 @@ final class CarrinhoController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $id = (int) $produto->getId();
-
-        if ($produto->isEsgotado()) {
-            $this->addFlash('danger', 'Este produto está esgotado.');
-        } elseif (($carrinho->itens()[$id] ?? 0) >= ($produto->getQuantidade() ?? 0)) {
-            $this->addFlash('danger', 'Não há mais unidades disponíveis.');
-        } else {
-            $carrinho->adicionar($id);
+        if ($this->tentarAdicionar($produto, $carrinho)) {
             $this->addFlash('success', $produto->getNome().' adicionado ao carrinho.');
         }
 
-        return $this->redirectToRoute('app_produto_detalhe', ['id' => $id], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_produto_detalhe', ['id' => $produto->getId()], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/aumentar', name: 'app_carrinho_aumentar', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function aumentar(Request $request, Produto $produto, CarrinhoService $carrinho): Response
+    {
+        if (!$this->isCsrfTokenValid(
+            'carrinho_aumentar'.$produto->getId(),
+            $request->getPayload()->getString('_token')
+        )) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($this->tentarAdicionar($produto, $carrinho)) {
+            $this->addFlash('success', 'Quantidade atualizada.');
+        }
+
+        return $this->redirectToRoute('app_carrinho_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/diminuir', name: 'app_carrinho_diminuir', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function diminuir(Request $request, int $id, CarrinhoService $carrinho): Response
+    {
+        if (!$this->isCsrfTokenValid(
+            'carrinho_diminuir'.$id,
+            $request->getPayload()->getString('_token')
+        )) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $carrinho->diminuir($id);
+        $this->addFlash('success', 'Quantidade atualizada.');
+
+        return $this->redirectToRoute('app_carrinho_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/remover', name: 'app_carrinho_remover', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function remover(Request $request, int $id, CarrinhoService $carrinho): Response
+    {
+        if (!$this->isCsrfTokenValid(
+            'carrinho_remover'.$id,
+            $request->getPayload()->getString('_token')
+        )) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $carrinho->remover($id);
+        $this->addFlash('success', 'Item removido do carrinho.');
+
+        return $this->redirectToRoute('app_carrinho_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    private function tentarAdicionar(Produto $produto, CarrinhoService $carrinho): bool
+    {
+        if ($produto->isEsgotado()) {
+            $this->addFlash('danger', 'Este produto está esgotado.');
+
+            return false;
+        }
+
+        $id = (int) $produto->getId();
+
+        if (($carrinho->itens()[$id] ?? 0) >= ($produto->getQuantidade() ?? 0)) {
+            $this->addFlash('danger', 'Não há mais unidades disponíveis em estoque.');
+
+            return false;
+        }
+
+        $carrinho->adicionar($id);
+
+        return true;
     }
 }

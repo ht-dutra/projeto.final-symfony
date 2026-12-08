@@ -23,6 +23,7 @@
                         <th scope="col">Valor unitário</th>
                         <th scope="col">Quantidade</th>
                         <th scope="col" class="text-end">Subtotal</th>
+                        <th scope="col" class="text-end">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -33,12 +34,35 @@
                             <div class="small text-secondary">{{ linha.produto.descricao }}</div>
                         </td>
                         <td>R$ {{ linha.produto.valor|number_format(2, ',', '.') }}</td>
-                        <td>{{ linha.quantidade }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <form action="{{ path('app_carrinho_diminuir', {id: linha.produto.id}) }}" method="post" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('carrinho_diminuir' ~ linha.produto.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-secondary"
+                                            title="{{ linha.quantidade <= 1 ? 'Remover do carrinho' : 'Diminuir 1 unidade' }}"
+                                            aria-label="{{ linha.quantidade <= 1 ? 'Remover ' ~ linha.produto.nome ~ ' do carrinho' : 'Diminuir 1 unidade de ' ~ linha.produto.nome }}">−</button>
+                                </form>
+                                <span class="fw-semibold" aria-live="polite">{{ linha.quantidade }}</span>
+                                <form action="{{ path('app_carrinho_aumentar', {id: linha.produto.id}) }}" method="post" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('carrinho_aumentar' ~ linha.produto.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-secondary"
+                                            title="Aumentar 1 unidade"
+                                            aria-label="Aumentar 1 unidade de {{ linha.produto.nome }}"
+                                            {% if linha.quantidade >= linha.produto.quantidade %}disabled{% endif %}>+</button>
+                                </form>
+                            </div>
+                        </td>
                         <td class="text-end fw-semibold">R$ {{ linha.subtotal|number_format(2, ',', '.') }}</td>
+                        <td class="text-end">
+                            <form action="{{ path('app_carrinho_remover', {id: linha.produto.id}) }}" method="post" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('carrinho_remover' ~ linha.produto.id) }}">
+                                <button type="submit" class="btn btn-sm btn-secondary" aria-label="Remover {{ linha.produto.nome }} do carrinho">Remover</button>
+                            </form>
+                        </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="4">
+                        <td colspan="5">
                             <div class="nd-empty">
                                 <div>
                                     <p class="fw-semibold text-body mb-1">Seu carrinho está vazio</p>
