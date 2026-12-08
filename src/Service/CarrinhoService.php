@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 final class CarrinhoService
 {
@@ -13,11 +14,56 @@ final class CarrinhoService
     ) {
     }
 
+    private function getSessao(): SessionInterface
+    {
+        return $this->requestStack->getSession();
+    }
+
     /**
      * @return array<int, int> Produto ID => quantidade
      */
     public function itens(): array
     {
-        return $this->requestStack->getSession()->get(self::CHAVE, []);
+        return $this->getSessao()->get(self::CHAVE, []);
+    }
+
+    public function adicionar(int $id): void
+    {
+        $itens = $this->itens();
+
+        $itens[$id] = ($itens[$id] ?? 0) + 1;
+
+        $this->getSessao()->set(self::CHAVE, $itens);
+    }
+
+    public function diminuir(int $id): void
+    {
+        $itens = $this->itens();
+
+        if (!isset($itens[$id])) {
+            return;
+        }
+
+        if ($itens[$id] <= 1) {
+            unset($itens[$id]);
+        } else {
+            --$itens[$id];
+        }
+
+        $this->getSessao()->set(self::CHAVE, $itens);
+    }
+
+    public function remover(int $id): void
+    {
+        $itens = $this->itens();
+
+        unset($itens[$id]);
+
+        $this->getSessao()->set(self::CHAVE, $itens);
+    }
+
+    public function limpar(): void
+    {
+        $this->getSessao()->remove(self::CHAVE);
     }
 }
