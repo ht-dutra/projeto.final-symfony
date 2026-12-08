@@ -76,6 +76,16 @@
                                     <span class="nd-badge nd-badge--success">Disponível</span>
                                 {% endif %}
                             </div>
+                            <div class="position-relative mt-3" style="z-index: 2;">
+                                <form action="{{ path('app_carrinho_adicionar', {id: produto.id}) }}" method="post">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('carrinho' ~ produto.id) }}">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-primary w-100"
+                                            {% if produto.esgotado %}disabled{% endif %}>
+                                        {{ produto.esgotado ? 'Esgotado' : 'Adicionar ao carrinho' }}
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </article>
                 </div>
