@@ -1,0 +1,65 @@
+{% extends 'app/base.html.twig' %}
+
+{% block title %}Carrinho{% endblock %}
+
+{% block content %}
+    <header class="nd-page-head">
+        <div>
+            <p class="nd-eyebrow">Compra</p>
+            <h1 class="nd-title">Carrinho</h1>
+            <p class="nd-subtitle">
+                {{ linhas|length }} {{ linhas|length == 1 ? 'item no carrinho' : 'itens no carrinho' }}.
+            </p>
+        </div>
+        <a href="{{ path('app_app') }}" class="btn btn-secondary">Continuar comprando</a>
+    </header>
+
+    <section class="nd-panel nd-panel--flush">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Produto</th>
+                        <th scope="col">Valor unitário</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col" class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for linha in linhas %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ linha.produto.nome }}</div>
+                            <div class="small text-secondary">{{ linha.produto.descricao }}</div>
+                        </td>
+                        <td>R$ {{ linha.produto.valor|number_format(2, ',', '.') }}</td>
+                        <td>{{ linha.quantidade }}</td>
+                        <td class="text-end fw-semibold">R$ {{ linha.subtotal|number_format(2, ',', '.') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="nd-empty">
+                                <div>
+                                    <p class="fw-semibold text-body mb-1">Seu carrinho está vazio</p>
+                                    <p class="mb-0">Adicione produtos para vê-los aqui.</p>
+                                </div>
+                                <a href="{{ path('app_app') }}" class="btn btn-primary btn-sm">Ver produtos</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if linhas|length > 0 %}
+        <section class="d-flex justify-content-end align-items-center gap-4 mt-4">
+            <div class="fs-5">
+                Total: <span class="fw-bold">R$ {{ total|number_format(2, ',', '.') }}</span>
+            </div>
+            <a href="#" class="btn btn-primary">Ir para o checkout</a>
+        </section>
+    {% endif %}
+{% endblock %}
