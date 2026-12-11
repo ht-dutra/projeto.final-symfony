@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\EnderecoRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EnderecoRepository::class)]
 class Endereco
@@ -14,24 +15,36 @@ class Endereco
     private ?int $id = null;
 
     #[ORM\Column(length: 9)]
+    #[Assert\NotBlank(message: 'Informe o CEP.')]
+    #[Assert\Regex(pattern: '/^\d{5}-?\d{3}$/', message: 'CEP inválido. Use 00000-000.')]
     private ?string $cep = null;
 
     #[ORM\Column(length: 150)]
+    #[Assert\NotBlank(message: 'Informe o logradouro.')]
+    #[Assert\Length(max: 150)]
     private ?string $logradouro = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: 'Informe o número.')]
+    #[Assert\Length(max: 20)]
     private ?string $numero = null;
-
+    
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $complemento = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Informe o bairro.')]
+    #[Assert\Length(max: 100)]
     private ?string $bairro = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Informe a cidade.')]
+    #[Assert\Length(max: 100)]
     private ?string $cidade = null;
 
     #[ORM\Column(length: 2)]
+    #[Assert\NotBlank(message: 'Informe a UF.')]
+    #[Assert\Length(min: 2, max: 2, exactMessage: 'Use a sigla com 2 letras.')]
     private ?string $uf = null;
 
     #[ORM\ManyToOne]

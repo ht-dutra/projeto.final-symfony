@@ -83,7 +83,7 @@
             <div class="fs-5">
                 Total: <span class="fw-bold">R$ {{ total|number_format(2, ',', '.') }}</span>
             </div>
-            <a href="#" class="btn btn-primary">Ir para o checkout</a>
+            <a href="{{ path('app_checkout') }}" class="btn btn-primary">Ir para o checkout</a>
         </section>
     {% endif %}
 {% endblock %}

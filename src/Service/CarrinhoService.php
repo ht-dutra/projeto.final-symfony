@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use App\Entity\Produto;
+use App\Repository\ProdutoRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
@@ -11,6 +13,7 @@ final class CarrinhoService
 
     public function __construct(
         private readonly RequestStack $requestStack,
+        private readonly ProdutoRepository $produtos,
     ) {
     }
 
@@ -65,5 +68,30 @@ final class CarrinhoService
     public function limpar(): void
     {
         $this->getSessao()->remove(self::CHAVE);
+    }
+
+    /**
+     * @return array{linhas: list<array{produto: Produto, quantidade: int, subtotal: float}>, total: float}
+     */
+    public function resumo(): array
+    {
+        $itens = $this->itens();
+        $linhas = [];
+        $total = 0.0;
+
+        foreach ($this->produtos->findBy(['id' => array_keys($itens)]) as $produto) {
+            $quantidade = $itens[$produto->getId()];
+            $subtotal = round((float) $produto->getValor() * $quantidade, 2);
+
+            $linhas[] = [
+                'produto' => $produto,
+                'quantidade' => $quantidade,
+                'subtotal' => $subtotal,
+            ];
+
+            $total += $subtotal;
+        }
+
+        return ['linhas' => $linhas, 'total' => round($total, 2)];
     }
 }
