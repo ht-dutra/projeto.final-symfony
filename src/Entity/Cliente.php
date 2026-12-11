@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ClienteRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ClienteRepository::class)]
 
@@ -15,17 +16,28 @@ class Cliente
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Informe o nome.')]
+    #[Assert\Length(max: 100)]
     private ?string $nome = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Informe o e-mail.')]
+    #[Assert\Email(message: 'O e-mail informado não é válido.')]
     private ?string $email = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: 'Informe o telefone.')]
+    #[Assert\Length(max: 20)]
     private ?string $telefone = null;
 
     #[ORM\Column(length: 14)]
+    #[Assert\NotBlank(message: 'Informe o CPF.')]
+    #[Assert\Regex(
+        pattern: '/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/',
+        message: 'CPF inválido. Use 000.000.000-00.',
+    )]
     private ?string $cpf = null;
-
+    
     #[ORM\Column]
     private ?\DateTimeImmutable $criadoEm = null;
 
