@@ -1,0 +1,57 @@
+{% extends 'app/base.html.twig' %}
+
+{% block title %}Pedidos{% endblock %}
+
+{% block content %}
+    <header class="nd-page-head">
+        <div>
+            <p class="nd-eyebrow">Vendas</p>
+            <h1 class="nd-title">Pedidos</h1>
+            <p class="nd-subtitle">
+                {{ pedidos|length }} {{ pedidos|length == 1 ? 'pedido registrado' : 'pedidos registrados' }}.
+            </p>
+        </div>
+    </header>
+
+    <section class="nd-panel nd-panel--flush">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Número</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col" class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for pedido in pedidos %}
+                    <tr>
+                        <td class="text-secondary">#{{ pedido.id }}</td>
+                        <td>{{ pedido.criadoEm|date('d/m/Y H:i') }}</td>
+                        <td class="fw-semibold">{{ pedido.cliente.nome }}</td>
+                        <td class="fw-semibold text-end">R$ {{ pedido.total|number_format(2, ',', '.') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="nd-empty">
+                                <span class="nd-empty__icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                        <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z" stroke-linejoin="round"/>
+                                        <path d="M4 8.5 12 13l8-4.5M12 13v7" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p class="fw-semibold text-body mb-1">Nenhum pedido registrado</p>
+                                    <p class="mb-0">Os pedidos do checkout aparecerão aqui.</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

@@ -21,6 +21,9 @@
                             <li>
                                 <a href="{{ path('listar_categorias') }}" class="{{ rota == 'listar_categorias' ? 'active' }}"{% if rota == 'listar_categorias' %} aria-current="page"{% endif %}>Categorias</a>
                             </li>
+                            <li>
+                                <a href="{{ path('app_pedido_index') }}" class="{{ rota == 'app_pedido_index' ? 'active' }}"{% if rota == 'app_pedido_index' %} aria-current="page"{% endif %}>Pedidos</a>
+                            </li>
                         </ul>
                     {% endif %}
                 </div>
