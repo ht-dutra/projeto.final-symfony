@@ -29,6 +29,14 @@ final class CheckoutController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            foreach ($resumo['linhas'] as $linha) {
+                if ($linha['quantidade'] > ($linha['produto']->getQuantidade() ?? 0)) {
+                    $this->addFlash('danger', 'Estoque insuficiente para '.$linha['produto']->getNome().'.');
+
+                    return $this->redirectToRoute('app_carrinho_index', [], Response::HTTP_SEE_OTHER);
+                }
+            }
+
             $cliente = $checkout->getCliente();
             $endereco = $checkout->getEndereco();
             $endereco->setCliente($cliente);
@@ -47,7 +55,12 @@ final class CheckoutController extends AbstractController
                     ->setSubtotal(number_format($linha['subtotal'], 2, '.', '')));
             }
 
-            $em->wrapInTransaction(function () use ($em, $cliente, $endereco, $pedido): void {
+            $em->wrapInTransaction(function () use ($em, $cliente, $endereco, $pedido, $resumo): void {
+                foreach ($resumo['linhas'] as $linha) {
+                    $produto = $linha['produto'];
+                    $produto->setQuantidade(($produto->getQuantidade() ?? 0) - $linha['quantidade']);
+                }
+
                 $em->persist($cliente);
                 $em->persist($endereco);
                 $em->persist($pedido);
