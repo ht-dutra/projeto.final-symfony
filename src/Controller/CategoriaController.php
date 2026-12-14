@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Categoria;
 use App\Form\CategoriaType;
 use App\Repository\CategoriaRepository;
+use App\Repository\ProdutoRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,7 +40,12 @@ final class CategoriaController extends AbstractController
     }
 
     #[Route('/app/categorias/{id}/remover', name: 'remover_categoria', methods: ['POST'])]
-    public function remover(int $id, Request $request, EntityManagerInterface $em): Response
+    public function remover(
+        int $id, 
+        Request $request, 
+        EntityManagerInterface $em, 
+        ProdutoRepository $produtoRepository,
+    ): Response
     {
         $categoria = $this->categoriaRepository->find($id);
 
@@ -52,6 +58,12 @@ final class CategoriaController extends AbstractController
             $request->request->get('_token')
         )) {
             throw $this->createAccessDeniedException();
+        }
+
+        if ($produtoRepository->count(['categoria' => $categoria]) > 0) {
+            $this->addFlash('danger', 'Não é possível remover uma categoria que possui produtos.');
+
+            return $this->redirectToRoute('listar_categorias');
         }
 
         $em->remove($categoria);

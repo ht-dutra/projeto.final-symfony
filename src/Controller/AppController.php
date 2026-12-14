@@ -17,12 +17,16 @@ final class AppController extends AbstractController
     public function index(
         CategoriaRepository $categoriaRepository,
         ProdutoRepository $produtoRepository,
-        #[MapQueryParameter] ?int $categoria = null,
+        #[MapQueryParameter] ?string $categoria = null,
     ): Response {
         $categoriaSelecionada = null;
 
-        if (null !== $categoria) {
-            $categoriaSelecionada = $categoriaRepository->find($categoria);
+        if (null !== $categoria && '' !== $categoria) {
+            if (!ctype_digit($categoria)) {
+                throw $this->createNotFoundException('Categoria não encontrada.');
+            }
+
+            $categoriaSelecionada = $categoriaRepository->find((int) $categoria);
 
             if (null === $categoriaSelecionada) {
                 throw $this->createNotFoundException('Categoria não encontrada.');

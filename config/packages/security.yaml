@@ -26,6 +26,8 @@ security:
                 default_target_path: app_produto_index
             logout:
                 path: app_logout
+                target: app_app
+                enable_csrf: true
                 # where to redirect after logout
                 # target: app_any_route
 

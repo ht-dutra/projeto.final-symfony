@@ -12,7 +12,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:criar-usuario',
-    description: 'Add a short description for your command',
+    description: 'Cria um usuário do painel com e-mail e senha.',
 )]
 class CriarUsuarioCommand{
 
@@ -30,7 +30,7 @@ class CriarUsuarioCommand{
 
         $usuario = new Usuario();
         $usuario->setEmail($email);
-        $usuario->setRoles([$senha]);
+        $usuario->setRoles(['ROLE_USER']);   // antes: setRoles([$senha])
 
         $hash = $this->hasher->hashPassword($usuario, $senha);
         $usuario->setPassword($hash);

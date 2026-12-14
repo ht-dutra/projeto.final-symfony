@@ -21,22 +21,29 @@
     </header>
 
     {% if categorias is not empty %}
-        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por categoria">
-            <a href="{{ path('app_app') }}"
-               class="btn btn-sm {{ categoriaSelecionada is null ? 'btn-primary' : 'btn-secondary' }}"
-               {% if categoriaSelecionada is null %}aria-current="true"{% endif %}>
-                Todas
-            </a>
-
-            {% for categoria in categorias %}
-                {% set ativa = categoriaSelecionada is not null and categoriaSelecionada.id == categoria.id %}
-                <a href="{{ path('app_app', {categoria: categoria.id}) }}"
-                   class="btn btn-sm {{ ativa ? 'btn-primary' : 'btn-secondary' }}"
-                   {% if ativa %}aria-current="true"{% endif %}>
-                    {{ categoria.nome }}
-                </a>
-            {% endfor %}
-        </nav>
+        <form method="get" action="{{ path('app_app') }}" class="nd-filtro mb-4">
+            <label class="nd-filtro__label" for="filtro-categoria">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 13l-7 7-9-9V4h7z"/><circle cx="7.5" cy="7.5" r="1.5"/>
+                </svg>
+                Categoria
+            </label>
+            <select
+                id="filtro-categoria"
+                name="categoria"
+                class="nd-filtro__select"
+                data-controller="category-select"
+                data-action="change->category-select#submit"
+            >
+                <option value="" {% if categoriaSelecionada is null %}selected{% endif %}>Todas as categorias</option>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}" {% if categoriaSelecionada and categoriaSelecionada.id == categoria.id %}selected{% endif %}>
+                        {{ categoria.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-secondary">Filtrar</button></noscript>
+        </form>
     {% endif %}
 
     {% if produtos is empty %}
@@ -57,11 +64,9 @@
             {% for produto in produtos %}
                 <div class="col">
                     <article class="nd-panel nd-panel--flush h-100 d-flex flex-column position-relative">
-                        <img
-                            src="{{ produto.imagemUrl|default('https://placehold.co/600x450') }}"
+                        <img src="{{ produto.imagemUrl|default('https://placehold.co/600x450') }}"
                             alt="{{ produto.nome }}"
-                            style="aspect-ratio: 4 / 3; object-fit: cover; width: 100%;"
-                        >
+                            class="nd-produto-img">
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <span class="nd-tag align-self-start">{{ produto.categoria.nome }}</span>
                             <h2 class="h5 mt-2 mb-1">

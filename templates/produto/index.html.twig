@@ -47,7 +47,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            <img src="{{ produto.imagemUrl|default('https://placehold.co/100') }}" alt="{{ produto.nome }}" class="img-thumbnail" style="max-width: 100px;">
+                            <img src="{{ produto.imagemUrl|default('https://placehold.co/600x450') }}"
+                                alt="{{ produto.nome }}"
+                                class="nd-produto-thumb">
                         </td>
                         <td class="fw-semibold">R$ {{ produto.valor|number_format(2, ',', '.') }}</td>
                         <td>
