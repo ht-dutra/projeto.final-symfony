@@ -39,18 +39,20 @@
                         {% if totalItensCarrinho > 0 %}
                             <span class="badge rounded-pill bg-primary ms-1" aria-label="{{ totalItensCarrinho }} itens no carrinho">{{ totalItensCarrinho }}</span>
                         {% endif %}
-                        {% if app.user %}
-                            <a href="{{ path('app_logout') }}"
-                                class="btn btn-sm btn-secondary d-inline-flex align-items-center gap-1"
-                                title="Sair">
+                    </a>
+
+                    {% if app.user %}
+                        <form method="post" action="{{ path('app_logout') }}" class="m-0">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                            <button type="submit" class="btn btn-sm btn-secondary d-inline-flex align-items-center gap-1" title="Sair">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                                     <path d="m16 17 5-5-5-5M21 12H9"/>
                                 </svg>
                                 Sair
-                            </a>
-                        {% endif %}
-                    </a>
+                            </button>
+                        </form>
+                    {% endif %}
                 </div>
             </nav>
         </header>
