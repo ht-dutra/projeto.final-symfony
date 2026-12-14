@@ -16,10 +16,25 @@ class ClienteType extends AbstractType
         $builder
             ->add('nome', TextType::class, ['label' => 'Nome completo'])
             ->add('email', EmailType::class, ['label' => 'E-mail'])
-            ->add('telefone', TextType::class, ['label' => 'Telefone'])
+            ->add('telefone', TextType::class, [
+                'label' => 'Telefone',
+                'attr' => [
+                    'maxlength' => 15,
+                    'placeholder' => '(11) 99999-9999',
+                    'data-controller' => 'mask',
+                    'data-mask' => 'telefone',
+                    'data-action' => 'input->mask#format',
+                ],
+            ])
             ->add('cpf', TextType::class, [
                 'label' => 'CPF',
-                'attr' => ['maxlength' => 14],
+                'attr' => [
+                    'maxlength' => 14,
+                    'placeholder' => '000.000.000-00',
+                    'data-controller' => 'mask',
+                    'data-mask' => 'cpf',
+                    'data-action' => 'input->mask#format',
+                ],
             ]);
     }
 
