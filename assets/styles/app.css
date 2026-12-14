@@ -978,6 +978,20 @@ textarea.form-control {
     text-align: center;
 }
 
+.nd-produto-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.nd-produto-thumb {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--bs-border-radius-sm);
+}
+
 /* --------------------------------------------------------------------------
    Movimento reduzido
    -------------------------------------------------------------------------- */

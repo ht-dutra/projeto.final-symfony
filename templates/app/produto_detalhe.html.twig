@@ -8,8 +8,8 @@
         <div class="row g-4">
             <div class="col-12 col-lg-6">
                 <img src="{{ produto.imagemUrl|default('https://placehold.co/900x675') }}"
-                     alt="{{ produto.nome }}" class="img-fluid rounded"
-                     style="aspect-ratio: 4 / 3; object-fit: cover; width: 100%;">
+                    alt="{{ produto.nome }}"
+                    class="img-fluid rounded nd-produto-img">
             </div>
             <div class="col-12 col-lg-6">
                 <span class="nd-tag">{{ produto.categoria.nome }}</span>
