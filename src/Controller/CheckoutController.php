@@ -6,6 +6,7 @@ use App\Dto\Checkout;
 use App\Entity\Pedido;
 use App\Entity\PedidoItem;
 use App\Form\CheckoutType;
+use App\Repository\PedidoRepository;
 use App\Service\CarrinhoService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,6 +16,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class CheckoutController extends AbstractController
 {
+    private const SESSAO_ULTIMO_PEDIDO = 'checkout_ultimo_pedido';
+
     #[Route('/checkout', name: 'app_checkout', methods: ['GET', 'POST'])]
     public function index(Request $request, CarrinhoService $carrinho, EntityManagerInterface $em): Response
     {
@@ -68,13 +71,35 @@ final class CheckoutController extends AbstractController
 
             $carrinho->limpar();
 
-            return $this->redirectToRoute('app_app', [], Response::HTTP_SEE_OTHER);
+            // O checkout é público: guardamos o pedido na sessão para que só
+            // quem acabou de comprar consiga abrir a tela de confirmação.
+            $request->getSession()->set(self::SESSAO_ULTIMO_PEDIDO, $pedido->getId());
+
+            return $this->redirectToRoute('app_checkout_confirmacao', ['id' => $pedido->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('checkout/index.html.twig', [
             'form' => $form,
             'linhas' => $resumo['linhas'],
             'total' => $resumo['total'],
+        ]);
+    }
+
+    #[Route('/checkout/confirmacao/{id}', name: 'app_checkout_confirmacao', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function confirmacao(int $id, Request $request, PedidoRepository $pedidos): Response
+    {
+        if ($request->getSession()->get(self::SESSAO_ULTIMO_PEDIDO) !== $id) {
+            return $this->redirectToRoute('app_app');
+        }
+
+        $pedido = $pedidos->find($id);
+
+        if (null === $pedido) {
+            return $this->redirectToRoute('app_app');
+        }
+
+        return $this->render('checkout/confirmacao.html.twig', [
+            'pedido' => $pedido,
         ]);
     }
 }

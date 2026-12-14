@@ -1,0 +1,77 @@
+{% extends 'app/base.html.twig' %}
+
+{% block title %}Pedido #{{ pedido.id }} confirmado{% endblock %}
+
+{% block content %}
+    <header class="nd-page-head">
+        <div>
+            <p class="nd-eyebrow">Compra concluída</p>
+            <h1 class="nd-title">Pedido confirmado!</h1>
+            <p class="nd-subtitle">
+                Obrigado pela compra, {{ pedido.cliente.nome|split(' ')|first }}.
+                Enviaremos as atualizações para {{ pedido.cliente.email }}.
+            </p>
+        </div>
+        <a href="{{ path('app_app') }}" class="btn btn-secondary">Continuar comprando</a>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="nd-panel mb-4">
+                <div class="nd-panel__head">
+                    <h2 class="nd-panel__title mb-0">Pedido #{{ pedido.id }}</h2>
+                    <span class="nd-badge nd-badge--success">Recebido</span>
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">Número do pedido</dt>
+                    <dd class="col-sm-8 fw-semibold" data-test="pedido-numero">#{{ pedido.id }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Data</dt>
+                    <dd class="col-sm-8">{{ pedido.criadoEm|date('d/m/Y H:i') }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Pagamento</dt>
+                    <dd class="col-sm-8">{{ pedido.formaPagamento.label }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Cliente</dt>
+                    <dd class="col-sm-8 mb-0">{{ pedido.cliente.nome }}</dd>
+                </dl>
+            </section>
+
+            <section class="nd-panel">
+                <h2 class="nd-panel__title">Endereço de entrega</h2>
+                {% set endereco = pedido.endereco %}
+                <address class="mb-0">
+                    {{ endereco.logradouro }}, {{ endereco.numero }}{% if endereco.complemento %} — {{ endereco.complemento }}{% endif %}<br>
+                    {{ endereco.bairro }} · {{ endereco.cidade }}/{{ endereco.uf }}<br>
+                    CEP {{ endereco.cep }}
+                </address>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="nd-panel">
+                <h2 class="nd-panel__title">Resumo do pedido</h2>
+
+                <ul class="list-unstyled mb-0">
+                    {% for item in pedido.itens %}
+                        <li class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom">
+                            <span>
+                                <span class="fw-semibold">{{ item.produto.nome }}</span>
+                                <span class="small text-secondary">
+                                    × {{ item.quantidade }} · R$ {{ item.precoUnitario|number_format(2, ',', '.') }} cada
+                                </span>
+                            </span>
+                            <span class="fw-semibold text-nowrap">R$ {{ item.subtotal|number_format(2, ',', '.') }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <p class="fs-5 d-flex justify-content-between align-items-center mt-3 mb-0">
+                    <span>Total</span>
+                    <span class="fw-bold" data-test="pedido-total">R$ {{ pedido.total|number_format(2, ',', '.') }}</span>
+                </p>
+            </section>
+        </div>
+    </div>
+{% endblock %}
