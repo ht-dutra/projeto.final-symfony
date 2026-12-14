@@ -24,7 +24,9 @@ final class CheckoutController extends AbstractController
         $resumo = $carrinho->resumo();
 
         if ([] === $resumo['linhas']) {
-            return $this->redirectToRoute('app_carrinho_index');
+            $this->addFlash('danger', 'Seu carrinho está vazio. Adicione produtos antes de finalizar.');
+
+            return $this->redirectToRoute('app_carrinho_index', [], Response::HTTP_SEE_OTHER);
         }
 
         $checkout = new Checkout();
