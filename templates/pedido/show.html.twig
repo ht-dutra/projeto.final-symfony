@@ -1,0 +1,100 @@
+{% extends 'app/base.html.twig' %}
+
+{% block title %}Pedido #{{ pedido.id }}{% endblock %}
+
+{% block content %}
+    <header class="nd-page-head">
+        <div>
+            <p class="nd-eyebrow">Vendas</p>
+            <h1 class="nd-title">Pedido #{{ pedido.id }}</h1>
+            <p class="nd-subtitle">Realizado em {{ pedido.criadoEm|date('d/m/Y à H:i') }}.</p>
+        </div>
+        <a href="{{ path('app_pedido_index') }}" class="btn btn-secondary">Voltar para pedidos</a>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="nd-panel mb-4">
+                <h2 class="nd-panel__title">Cliente</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">Nome</dt>
+                    <dd class="col-sm-8 fw-semibold">{{ pedido.cliente.nome }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">E-mail</dt>
+                    <dd class="col-sm-8">{{ pedido.cliente.email }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Telefone</dt>
+                    <dd class="col-sm-8">{{ pedido.cliente.telefone }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">CPF</dt>
+                    <dd class="col-sm-8 mb-0">{{ pedido.cliente.cpf }}</dd>
+                </dl>
+            </section>
+
+            <section class="nd-panel">
+                <h2 class="nd-panel__title">Endereço de entrega</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">CEP</dt>
+                    <dd class="col-sm-8">{{ pedido.endereco.cep }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Logradouro</dt>
+                    <dd class="col-sm-8">
+                        {{ pedido.endereco.logradouro }}, {{ pedido.endereco.numero }}
+                        {%- if pedido.endereco.complemento %} — {{ pedido.endereco.complemento }}{% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Bairro</dt>
+                    <dd class="col-sm-8">{{ pedido.endereco.bairro }}</dd>
+
+                    <dt class="col-sm-4 text-secondary fw-normal">Cidade/UF</dt>
+                    <dd class="col-sm-8 mb-0">{{ pedido.endereco.cidade }}/{{ pedido.endereco.uf }}</dd>
+                </dl>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="nd-panel mb-4">
+                <h2 class="nd-panel__title">Pagamento</h2>
+                <p class="d-flex justify-content-between align-items-center mb-0">
+                    <span class="text-secondary">Forma de pagamento</span>
+                    <span class="nd-tag">{{ pedido.formaPagamento.label() }}</span>
+                </p>
+            </section>
+
+            <section class="nd-panel">
+                <h2 class="nd-panel__title">Itens do pedido</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produto</th>
+                                <th scope="col" class="text-end">Qtd.</th>
+                                <th scope="col" class="text-end">Preço</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in pedido.itens %}
+                            <tr>
+                                <td class="fw-semibold">{{ item.produto.nome }}</td>
+                                <td class="text-end">{{ item.quantidade }}</td>
+                                <td class="text-end">R$ {{ item.precoUnitario|number_format(2, ',', '.') }}</td>
+                                <td class="text-end fw-semibold">R$ {{ item.subtotal|number_format(2, ',', '.') }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-secondary text-center py-3">Nenhum item registrado.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="fs-5 d-flex justify-content-between align-items-center mt-3 mb-0 pt-3 border-top">
+                    <span>Total</span>
+                    <span class="fw-bold">R$ {{ pedido.total|number_format(2, ',', '.') }}</span>
+                </p>
+            </section>
+        </div>
+    </div>
+{% endblock %}
