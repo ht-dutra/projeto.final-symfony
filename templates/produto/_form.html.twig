@@ -1,4 +1,4 @@
-{{ form_start(form, { action: form_action|default(app.request.pathInfo) }) }}
+{{ form_start(form, { action: form_action|default(app.request.pathInfo), attr: { novalidate: 'novalidate' } }) }}
     <div class="row g-3">
         <div class="col-12 col-md-6">
             {{ form_row(form.nome) }}
