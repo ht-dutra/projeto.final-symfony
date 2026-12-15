@@ -29,3 +29,23 @@ git clone https://github.com/ht-dutra/projeto.final-symfony.git
 cd projeto.final-symfony
 composer install
 cp .env.example .env
+```
+
+1. Configure o `DATABASE_URL` no `.env` (ex.: `mysql://usuario:senha@127.0.0.1:3306/estoque_symfony`).
+2. Crie o banco: `php bin/console doctrine:database:create`
+3. Aplique as migrations: `php bin/console doctrine:migrations:migrate`
+4. Crie um usuário do painel: `php bin/console app:criar-usuario <email> <senha>`
+5. Sirva a aplicação: `symfony serve` (ou `php -S 127.0.0.1:8000 -t public`)
+
+## Telas
+
+### Loja pública
+- Vitrine: ![Vitrine](docs/prints/vitrine.png)
+- Detalhe do produto: ![Detalhe do produto](docs/prints/produto.png)
+- Carrinho: ![Carrinho](docs/prints/carrinho.png)
+- Checkout (dados de cliente/endereço e resumo): ![Checkout](docs/prints/checkout.png)
+- Confirmação do pedido: ![Confirmação do pedido](docs/prints/confirmacao.png)
+
+### Painel (login)
+- Login: ![Login](docs/prints/login.png)
+- Pedidos: ![Pedidos](docs/prints/pedidos.png)
