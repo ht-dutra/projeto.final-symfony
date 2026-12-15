@@ -12,7 +12,11 @@ class CategoriaType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nome')
+            ->add('nome', null, [
+                'label' => 'Nome',
+                'attr' => ['minlength' => 2, 'maxlength' => 50],
+                'help' => '2 a 50 caracteres.',
+            ])
         ;
     }
 
